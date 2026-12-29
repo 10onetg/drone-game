@@ -27,8 +27,47 @@
 <body>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Maru+Gothic:wght@700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <style>
+.mini3d { position: relative; border: 2px solid var(--line); border-radius: 10px; overflow: hidden; touch-action: none; max-width: 100%; background: #cfe8fb; }
+.mini3d-cv { display: block; }
+.mini3d-labels { position: absolute; inset: 0; pointer-events: none; }
+.mini3d-labels span { position: absolute; transform: translate(-50%, -100%); background: #ff9a3c; color: #fff; font: 700 12px/1.2 "Zen Maru Gothic", var(--body); padding: 3px 8px; border-radius: 10px; white-space: nowrap; box-shadow: 0 2px 4px rgba(0,0,0,.25); }
+.mini3d-labels span.sen { background: #2c8fd6; } .mini3d-labels span.nor { background: #e0683a; }
+.mini3d-cam { position: absolute; right: 8px; bottom: 8px; display: flex; gap: 6px; }
+.mini3d-cam button { min-width: 40px; height: 40px; border-radius: 20px; border: 3px solid #fff; background: rgba(31,45,74,.88); color: #fff; font: 900 14px "Zen Maru Gothic", var(--body); padding: 0 10px; box-shadow: 0 3px 8px rgba(0,0,0,.25); }
+.walkhead .looksw { margin-left: auto; }
+html.soft { --pixel: 'Zen Maru Gothic', 'Zen Kaku Gothic New', 'Hiragino Sans', sans-serif; --body: 'Zen Maru Gothic', 'Zen Kaku Gothic New', 'Hiragino Sans', sans-serif;
+  --sky: #13223f; --sky-2: #1c3058; --line: #3a5a8f; }
+html.soft body { background: linear-gradient(#1a3563, #13223f 40%); background-attachment: fixed; }
+html.soft h1, html.soft h2 { font-weight: 900; letter-spacing: .02em; }
+html.soft .stat b, html.soft .who, html.soft .fb b { font-weight: 700; }
+html.soft .stat, html.soft .scene, html.soft button, html.soft .msg, html.soft .fb, html.soft .notice { border-radius: 14px; }
+html.soft .stat { border-width: 1px; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+html.soft .scene { border-width: 1px; border-radius: 18px; box-shadow: 0 6px 20px rgba(0,0,0,.25); }
+html.soft button { border-width: 1px; font-weight: 700; box-shadow: 0 2px 0 rgba(0,0,0,.25); transition: transform .08s, border-color .15s; }
+html.soft button:active { transform: translateY(1px); box-shadow: none; }
+html.soft button.primary { background: linear-gradient(#ffc16f, #ff9f3f); border: none; box-shadow: 0 3px 0 #c76f1c; }
+html.soft .msg { border: 2px solid rgba(255,255,255,.85); background: rgba(9,16,32,.92); }
+html.soft .msg .next { animation: softblink 1.2s ease-in-out infinite; }
+@keyframes softblink { 50% { opacity: .2; transform: translateY(2px); } }
+html.soft .town-cv { image-rendering: auto; }
+.title-art.soft-art { height: 230px; background: url(talk/bg.jpg) center 38% / cover; border-radius: 16px; }
+.title-art.soft-art img { position: absolute; bottom: -18%; height: 120%; filter: drop-shadow(0 4px 8px rgba(0,0,0,.3)); }
+.title-art.soft-art .ta-senpai { right: 2%; } .title-art.soft-art .ta-norio { left: 4%; height: 108%; }
+.namehero { height: 210px; margin: -16px -16px 0; border-radius: 18px 18px 0 0; overflow: hidden; position: relative; background: url(talk/bg.jpg) center 38% / cover; }
+.namehero img { position: absolute; left: 50%; bottom: -30%; height: 135%; transform: translateX(-50%); }
+input.namebox { display: block; width: 100%; margin-top: 6px; font: 700 22px 'Zen Maru Gothic', var(--body); padding: 12px 16px; border-radius: 14px; border: 2px solid var(--sun); background: #fff; color: #1b2440; }
+input.namebox::placeholder { color: #9aa6c0; }
+html.soft .abtn { border-radius: 50%; background: linear-gradient(#ffc16f, #ff9f3f); box-shadow: 0 4px 0 #c76f1c; border: none; }
+.talkstage { position: relative; height: min(46vh, 380px); margin: 4px 0 -14px; border-radius: 12px 12px 0 0; overflow: hidden; background: url(talk/bg.jpg) center 30% / cover; }
+.talkstage::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 60%, rgba(11,18,34,.55)); pointer-events: none; }
+.talkstage .talkfig { position: absolute; top: 6%; height: 115%; left: 50%; transform: translateX(-70%); }
+.talkstage.left .talkfig { transform: translateX(-30%) scaleX(1); left: 30%; }
+.talkstage.right .talkfig { left: 70%; transform: translateX(-70%); }
+.mini3d .talkfig.onmap { position: absolute; bottom: -4%; right: -6%; height: 78%; pointer-events: none; filter: drop-shadow(0 4px 10px rgba(0,0,0,.35)); }
+.mini3d .talkfig.onmap.hero { right: auto; left: -6%; }
 /* Layout: one-screen handheld — status strip on top, scene window in the middle, message window at the bottom. Single "dusk sky" look by design. */
 :root {
   --sky: #10192e;        /* page ground: evening sky */
@@ -239,13 +278,14 @@ ul.rec li.done { color: inherit; }
 <script>
 const CHECKED = '2026年10月17日';
 // ゲームのバージョン。直したら数字を上げる（大きな追加は2つ目、小さな修正は3つ目）
-const VERSION = 'v1.10.0', VERSION_DATE = '2026年11月24日';
+const VERSION = 'v1.11.0', VERSION_DATE = '2026年12月29日';
 
 /* ---------- BGM ----------
    場面ごとの曲。ファイル名（またはURL）を入れると流れる。空の場面は無音。
    ブラウザの決まりで、最初にどこかをタップするまでは音が出ない */
 const BGM = { title: 'bgm/bgm-title.mp3', town: 'bgm/bgm-town.mp3', room: 'bgm/bgm-room.mp3', battle: 'bgm/bgm-battle.mp3', fly: 'bgm/bgm-fly.mp3', side: 'bgm/bgm-side.mp3', ending: 'bgm/bgm-ending.mp3' };
 const BGM_VOLUME = 0.5;
+const BGM_SOFT = { title: 'bgm/bgm-title-soft.mp3', town: 'bgm/bgm-town-soft.mp3', room: 'bgm/bgm-room-soft.mp3', battle: 'bgm/bgm-battle-soft.mp3', fly: 'bgm/bgm-fly-soft.mp3', side: 'bgm/bgm-side-soft.mp3', ending: 'bgm/bgm-ending-soft.mp3' };
 const audio = { el: null, cur: '', unlocked: false };
 function bgmScene() {
   if (F.active) return 'fly';
@@ -258,7 +298,8 @@ function bgmScene() {
   return audio.cur ? audio.scene : 'town'; // 持ち物などの画面では、そのまま流し続ける
 }
 function updateBgm() {
-  const sc = bgmScene(), src = S.sound === false ? '' : (BGM[sc] || (['battle', 'side'].includes(sc) ? BGM.room : '') || ''); // バトルとサブは、曲がなければ建物の中の曲
+  const BG = use3D() ? BGM_SOFT : BGM;
+  const sc = bgmScene(), src = S.sound === false ? '' : (BG[sc] || (['battle', 'side'].includes(sc) ? BGM.room : '') || ''); // バトルとサブは、曲がなければ建物の中の曲
   audio.scene = sc;
   if (src === audio.cur) return;
   audio.cur = src;
@@ -266,6 +307,27 @@ function updateBgm() {
   if (!src) { audio.el.pause(); return; }
   audio.el.src = src;
   if (audio.unlocked) audio.el.play().catch(() => {});
+}
+function sfxSoft(kind) {
+  try {
+    sfxCtx = sfxCtx || new (window.AudioContext || window.webkitAudioContext)();
+    if (sfxCtx.state === 'suspended') sfxCtx.resume();
+    const ac = sfxCtx, t0 = ac.currentTime + 0.01;
+    // [音の高さ（MIDI番号）, 鳴りはじめ（秒）, 余韻（秒）, 大きさ]
+    const notes = kind === 'hit' ? [[84, 0, 0.5, 1], [91, 0.09, 0.7, 0.9]]
+      : kind === 'win' ? [[72, 0, 0.5, 0.9], [76, 0.11, 0.5, 0.9], [79, 0.22, 0.5, 0.9], [84, 0.33, 1.2, 1], [88, 0.33, 1.2, 0.5]]
+      : [[64, 0, 0.35, 0.9], [59, 0.16, 0.6, 0.9]]; // miss：ポコン、と低く
+    for (const [m, at, d, v] of notes) {
+      const f = 440 * Math.pow(2, (m - 69) / 12), t = t0 + at;
+      for (const [mul, amp, dk] of [[1, 1, 1], [4, kind === 'miss' ? 0.12 : 0.28, 0.25], [2.76, 0.08, 0.35]]) { // 木琴の響き：基音＋高い倍音（すぐ消える）
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = 'sine'; o.frequency.value = f * mul;
+        const vol = SFX_VOLUME * 1.3 * v * amp;
+        g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + d * dk + 0.05);
+        o.connect(g).connect(ac.destination); o.start(t); o.stop(t + d * dk + 0.08);
+      }
+    }
+  } catch (e) {}
 }
 window.addEventListener('pointerdown', () => { if (!audio.unlocked) { audio.unlocked = true; if (audio.cur) audio.el?.play().catch(() => {}); } }, { capture: true });
 const HOME_URL = 'https://jtag-works.jp/'; // JTAGのホームページ
@@ -1238,6 +1300,7 @@ function renderStatus() {
 function setScreen(name) { S.screen = name; save(); render(); }
 
 function render() {
+  document.documentElement.classList.toggle('soft', use3D());
   if (S.screen !== 'map') closeTownMap();
   renderStatus();
   try { updateBgm(); } catch (e) {}
@@ -1257,7 +1320,8 @@ function noticeBox() {
 function viewTitle() {
   const hasSave = S.cleared >= 0 || S.inCh != null || !!S._resume;
   scene.append(
-    el('div', { class: 'title-art', 'aria-hidden': 'true' }, el('div', { class: 'drone' }, '-[■]-'), el('div', { class: 'town' })),
+    use3D() ? el('div', { class: 'title-art soft-art', 'aria-hidden': 'true' }, el('img', { src: 'talk/norio-smile-closed.webp', class: 'ta-norio', alt: '' }), el('img', { src: 'talk/senpai-smile-closed.webp', class: 'ta-senpai', alt: '' }))
+      : el('div', { class: 'title-art', 'aria-hidden': 'true' }, el('div', { class: 'drone' }, '-[■]-'), el('div', { class: 'town' })),
     el('p', { class: 'series' }, 'シリーズ第1作'), el('h1', {}, 'ドローンRPG'), el('p', { class: 'subtitle' }, '〜初級編〜'),
     el('p', {}, '街でドローンを見かけたあなた。買う前の悩みから初フライトまで、ひとつずつ解決していこう。'),
     el('div', { class: 'choices' },
@@ -1277,6 +1341,7 @@ function viewName() { // 主人公の名前を決める
   const done = () => { S.name = input.value.trim().slice(0, 8); save();
     if (S._nameBack) { const b = S._nameBack; S._nameBack = null; if (b === 'about') openPanel('about'); else setScreen(b); } else startChapter(0); };
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') done(); });
+  if (use3D()) { input.style.cssText = ''; input.className = 'namebox'; scene.append(el('div', { class: 'namehero', 'aria-hidden': 'true' }, el('img', { src: 'talk/hero-smile-closed.webp', alt: '' }))); }
   scene.append(el('h2', {}, '主人公の名前'),
     el('p', {}, 'あなたの名前を入れてください（8文字まで）。空のままだと「あなた」になります。あとから「注意・設定」で変えられます。'),
     el('label', {}, '名前', input),
@@ -1519,14 +1584,24 @@ function buildWalk(label) {
   const msg = el('div', { class: 'townmsg', id: 'townmsg' });
   wrap.append(cv, msg, makePad(interact));
   const head = el('div', { class: 'walkhead' }, el('p', { class: 'place' }, label));
+  head.append(el('button', { type: 'button', class: 'looksw', onclick: () => { localStorage.setItem(LOOK_KEY, use3D() ? 'dot' : '3d'); render(); }, 'aria-label': use3D() ? '見た目をドット絵に切りかえる' : '見た目をミニチュア風に切りかえる' }, use3D() ? '🎨 ドット絵に' : '🎨 ミニチュアに'));
   if (!M.map.room) head.append(el('button', { type: 'button', onclick: openTownMap, 'aria-label': '町の全体マップを見る（Mキー）' }, '🗺 全体マップ'));
   scene.append(head, wrap);
-  M.canvas = cv; M.ctx = cv.getContext('2d');
+  M.canvas = cv; M.ctx = cv.getContext('2d'); M.three = null;
   sizeCanvas();
+  attach3D();
   showHint();
   M.loop = requestAnimationFrame(tick);
 }
 
+// ミニチュア風の3D表示（three.js が読めないときは、今までのドットの絵）
+const LOOK_KEY = 'drone-rpg-look';
+function use3D() { return localStorage.getItem(LOOK_KEY) !== 'dot'; }
+function attach3D() {
+  if (!use3D() || !window.MINI3D || !M.canvas?.isConnected || M.three === M.canvas || !isWalk()) return;
+  MINI3D.attach(M.canvas, () => MINI3D.camBack(pos().dir)); M.three = M.canvas;
+}
+window.onMini3DReady = attach3D;
 function sizeCanvas() {
   const w = Math.min(M.canvas.parentElement.clientWidth || 352, 480);
   M.ts = Math.floor(w / 11);
@@ -1549,6 +1624,7 @@ window.addEventListener('keydown', (e) => {
   if (!isWalk()) return;
   if ((e.key === 'm' || e.key === 'M') && S.screen === 'map') { e.preventDefault(); openTownMap(); return; }
   if (KEYMAP[e.key]) { e.preventDefault(); M.held = KEYMAP[e.key]; }
+  if (M.three === M.canvas && window.MINI3D && !e.repeat) { if (e.key === 'q' || e.key === 'Q') MINI3D.turn(1); if (e.key === 'e' || e.key === 'E') MINI3D.turn(-1); if (e.key === 'r' || e.key === 'R') MINI3D.camBack(pos().dir); }
   if (isWalk() && (e.key === 'Enter' || e.key === ' ' || e.key === 'z')) { e.preventDefault(); interact(); }
 });
 window.addEventListener('keyup', (e) => { F.keys?.delete(e.key); if (KEYMAP[e.key] === M.held) M.held = null; });
@@ -1563,17 +1639,21 @@ function tick(now) {
   M.t = now;
   const P = pos();
   if (M.moving) {
-    const k = Math.min(1, (now - M.moving.start) / 140);
+    const k = Math.min(1, (now - M.moving.start) / (M.moving.dur || 140));
     M.moving.k = k;
     if (k >= 1) { P.x = M.moving.tx; P.y = M.moving.ty; M.moving = null; save(); arrive(); }
   }
-  if (!M.moving && M.held && !M.msg && !M.approach) {
-    P.dir = M.held;
-    const [dx, dy] = DELTA[M.held], tx = P.x + dx, ty = P.y + dy;
+  if (!M.held) M.holdSince = 0; else if (!M.holdSince) M.holdSince = now;
+  if (!M.moving && M.held && !M.msg && !M.approach && !M.voy) {
+    P.dir = M.three === M.canvas && window.MINI3D ? MINI3D.rotDir(M.held) : M.held;
+    const [dx, dy] = DELTA[P.dir], tx = P.x + dx, ty = P.y + dy;
     const tile = M.map.g[ty]?.[tx];
     if (!M.map.room && (tile === 'd' || tile === 'e')) enterDoor(tx, ty);
     else if (M.map.room && tile === 'x') leaveRoom();
-    else if (!blocked(tx, ty)) M.moving = { tx, ty, start: now, k: 0 };
+    else if (!blocked(tx, ty)) { // 3Dでは、歩き始めはゆっくり、押し続けると速くなる
+      const hk = Math.min(1, Math.max(0, (now - M.holdSince - 250) / 1100));
+      M.moving = { tx, ty, start: now, k: 0, dur: M.three === M.canvas ? 210 - 85 * hk * hk * (3 - 2 * hk) : 140 };
+    }
   }
   if (isWalk() && M.canvas === cv) { draw(); M.loop = requestAnimationFrame(tick); }
 }
@@ -1706,12 +1786,39 @@ function nextMsg() {
   if (M.msg.i >= M.msg.lines.length) { M.msg = null; showHint(); return; }
   renderMsg();
 }
+// 会話のイラスト：ミニチュア風の見た目のときだけ。口パクは文字数に合わせて動く
+const TALK_ART = { senpai: ['normal', 'smile', 'trouble', 'angry'], hero: ['normal', 'smile', 'trouble', 'angry'], norio: ['normal', 'smile', 'trouble', 'surprise'], minato: ['normal', 'smile', 'trouble', 'surprise'] };
+// 脇役（ふつうの顔だけ、口の開き閉じ2枚）
+const SIDE_ART = { 'ナカマ先生': 'nakama', '店員': 'tenin', '商店街の会長': 'kaicho', '商店街の会長（メール）': 'kaicho', '商店街の会長（電話）': 'kaicho', '公民館の館長': 'kancho', '農家のおじいさん': 'nouka', '保険コーナーの店員': 'hoken', '警察官': 'police', '観光協会の人': 'kankyo', 'ルールモンスター': 'monster', '海岸の管理人': 'manager', '町のおばあさん': 'granny', 'じゅん先輩（補助者）': 'senpai', 'じゅん先輩からメッセージ': 'senpai' }
+for (const id of Object.values(SIDE_ART)) if (!TALK_ART[id]) TALK_ART[id] = ['normal'];
+function talkChar(who) { if (!who) return null; if (who === '{名前}' || who === pname()) return 'hero'; if (who === 'じゅん先輩') return 'senpai'; if (who === 'ノリオ') return 'norio'; if (who === 'ミナト') return 'minato'; return SIDE_ART[who] || null; }
+function talkExpr(c, t) {
+  t = t || '';
+  if (/ちょっと待った|だめ|ダメ|危ない|あぶない|やめ|こら|いけない/.test(t)) return c === 'norio' || c === 'minato' ? 'surprise' : 'angry';
+  if (/えっ|ええっ|うそ|まさか|！？/.test(t)) return c === 'norio' || c === 'minato' ? 'surprise' : 'trouble';
+  if (/……|どうしよう|困|うーん|むずかしい|しまった|ごめん/.test(t)) return 'trouble';
+  if (/！|やった|いいね|すごい|ありがとう|おめでとう|楽しみ|よし|ははは|あはは/.test(t)) return 'smile';
+  return 'normal';
+}
+function talkFig(who, text, cls) {
+  const c = talkChar(who); if (!c || !use3D()) return null;
+  let ex = talkExpr(c, String(text).replaceAll('{名前}', pname())); if (!TALK_ART[c].includes(ex)) ex = 'normal'; const src = (m) => `talk/${c}-${ex}-${m}.webp`;
+  new Image().src = src('closed');
+  const img = el('img', { class: 'talkfig ' + c + ' ' + (cls || ''), src: src('open'), alt: '' });
+  img.addEventListener('error', () => img.remove()); // 絵がまだない人物は、絵なしで会話
+  let n = Math.min(60, Math.max(6, Math.round(String(text).length * 0.45))), open = true;
+  const flap = () => { if (!img.isConnected && n < 58) return; open = !open && n > 1; img.src = src(open ? 'open' : 'closed'); if (--n > 0) setTimeout(flap, 120); };
+  setTimeout(flap, 120);
+  return img;
+}
+function clearTalkFig() { document.querySelectorAll('.mini3d .talkfig').forEach((e) => e.remove()); }
 function renderMsg() {
   const box = $('townmsg'); if (!box) return;
   box.innerHTML = '';
   const [who, text] = M.msg.lines[M.msg.i];
   const m = msgBox(who, text, null);
   box.append(m);
+  clearTalkFig(); const fig = M.three === M.canvas ? talkFig(who, text, 'onmap') : null; if (fig) document.querySelector('.mini3d')?.append(fig);
   if (M.msg.choices && M.msg.i === M.msg.lines.length - 1) {
     m.querySelector('.next').remove();
     const row = el('div', { class: 'choices', style: 'flex-direction:row;margin-top:8px' });
@@ -1720,6 +1827,7 @@ function renderMsg() {
   }
 }
 function showHint() {
+  clearTalkFig();
   const box = $('townmsg'); if (!box) return;
   box.innerHTML = '';
   if (!M.map.room && S.needPractice && !S.items.includes(PRACTICE_REC)) { box.append(el('p', { class: 'small hint' }, '目的：ドローンスクールの屋内練習場で、3つの練習に合格する')); return; }
@@ -1737,6 +1845,16 @@ function draw() {
   const c = M.ctx, ts = M.ts, VW = 11, VH = 9, G = M.map.g, P = pos();
   let px = P.x, py = P.y;
   if (M.moving) { px += (M.moving.tx - P.x) * M.moving.k; py += (M.moving.ty - P.y) * M.moving.k; }
+  if (M.three === M.canvas && window.MINI3D) {
+    const marks = M.map.room ? [] : M.map.npcs.filter((n) => sideReady(n.id) || (n.kind === 'board' && SIDE_ORDER.some((id) => !S.sideDone.includes(id) && SIDE[id].cond())));
+    const sparks = [];
+    if (!M.map.room) for (const [k, h] of Object.entries(HIDDEN)) {
+      if (S.found.includes(k) || (h.quest && S.sideDone.includes(h.quest))) continue;
+      const [hx, hy] = k.split(',').map(Number), ph = (M.t / 160 + hx * 3 + hy) % 24;
+      if (S.treasureMap || ph <= 2) sparks.push([hx, hy, !!S.treasureMap]);
+    }
+    if (MINI3D.frame({ map: M.map, px, py, dir: P.dir, moving: !!M.moving, t: M.t, npcs: M.map.npcs, marks, sparks })) return;
+  }
   const camX = Math.max(0, Math.min(M.map.w - VW, px - (VW - 1) / 2)), camY = Math.max(0, Math.min(M.map.h - VH, py - (VH - 1) / 2));
   c.fillStyle = '#10192e'; c.fillRect(0, 0, ts * VW, ts * VH);
   const x0 = Math.floor(camX), y0 = Math.floor(camY);
@@ -2977,7 +3095,7 @@ function viewPlay() {
   const s = stepsOf(S.ch)[S.step];
   if (!s || s.seg) { S.screen = 'room'; save(); render(); return; }
   scene.append(...header());
-  if (s.say) { scene.append(msgBox(s.say[0], s.say[1], advance)); return; }
+  if (s.say) { const fig = talkFig(s.say[0], s.say[1]); if (fig) scene.append(el('div', { class: 'talkstage ' + (talkChar(s.say[0]) === 'hero' ? 'left' : 'right') }, fig)); scene.append(msgBox(s.say[0], s.say[1], advance)); return; }
   const key = S.ch + '-' + S.step, fresh = S.applied !== key;
   if (fresh && (s.get || s.note || s.money)) S.applied = key;
   if (s.get) { addItem(s.get); save(); scene.append(msgBox('', `「${s.get}」を手に入れた！`, advance)); return; }
@@ -3125,6 +3243,389 @@ function playShow(q) {
 /* ---------- 起動 ---------- */
 function start() { if (S.screen === 'about') S.screen = 'map'; render(); }
 window.claude?.hot?.ready ? window.claude.hot.ready(start) : start();
+</script>
+<script type="module">
+// ===== ミニチュア風の3D表示（歩く場面）=====
+// ゲームの動き（マス目・当たり判定・会話）は今までのまま。絵だけを three.js で描く。
+import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+
+const S = 2; // 1マス = 2
+const DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+const R = new THREE.WebGLRenderer({ antialias: true });
+R.setPixelRatio(DPR); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap;
+R.toneMapping = THREE.ACESFilmicToneMapping; R.toneMappingExposure = 1.15; R.outputColorSpace = THREE.SRGBColorSpace;
+R.domElement.className = 'mini3d-cv';
+const sc = new THREE.Scene();
+{
+  const c = document.createElement('canvas'); c.width = 2; c.height = 256; const g = c.getContext('2d');
+  const gr = g.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#7cc4f5'); gr.addColorStop(.7, '#d4ecff'); gr.addColorStop(1, '#fff6e4'); g.fillStyle = gr; g.fillRect(0, 0, 2, 256);
+  sc.background = new THREE.CanvasTexture(c); sc.background.colorSpace = THREE.SRGBColorSpace;
+}
+sc.fog = new THREE.Fog(0xe6f3ff, 55, 120);
+sc.add(new THREE.HemisphereLight(0xe8f4ff, 0xa8c98a, 1.35));
+const sun = new THREE.DirectionalLight(0xfff0d4, 2.6); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -24, near: 1, far: 90 });
+sun.shadow.bias = -0.0004; sun.shadow.normalBias = .02; sc.add(sun); sc.add(sun.target);
+const cam = new THREE.PerspectiveCamera(42, 1, .1, 220);
+
+// ---- 部品 ----
+const MC = new Map();
+const M = (c, o = {}) => { const k = c + JSON.stringify(o); if (!MC.has(k)) MC.set(k, new THREE.MeshStandardMaterial({ color: c, roughness: .6, metalness: 0, ...o })); return MC.get(k); };
+const SK = (c) => { const k = 'sk' + c; if (!MC.has(k)) MC.set(k, new THREE.MeshPhysicalMaterial({ color: c, roughness: .45, clearcoat: .5, clearcoatRoughness: .4 })); return MC.get(k); };
+function add(geo, mat, x, y, z, parent) { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; }
+const GC = new Map();
+const G = (k, f) => { if (!GC.has(k)) GC.set(k, f()); return GC.get(k); };
+const RB = (w, h, d, r = .12) => G(`rb${w},${h},${d},${r}`, () => new RoundedBoxGeometry(w, h, d, 3, Math.min(r, w / 2 - .001, h / 2 - .001, d / 2 - .001)));
+const BOX = (w, h, d) => G(`bx${w},${h},${d}`, () => new THREE.BoxGeometry(w, h, d));
+const SPH = (r, a = 16, b = 12) => G(`sp${r},${a},${b}`, () => new THREE.SphereGeometry(r, a, b));
+const CYL = (a, b, h, n = 12) => G(`cy${a},${b},${h},${n}`, () => new THREE.CylinderGeometry(a, b, h, n));
+const CONE = (r, h, n = 8) => G(`co${r},${h},${n}`, () => new THREE.ConeGeometry(r, h, n));
+const tex = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t; };
+const FONT = '"Zen Maru Gothic","Zen Kaku Gothic New","Hiragino Sans",sans-serif';
+const hash = (x, y) => { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967295; };
+const wx = (x) => x * S + S / 2, wz = (y) => y * S + S / 2;
+
+// ---- 人形（3頭身のフィギュア）----
+function doll(o) {
+  const p = new THREE.Group(); const body = new THREE.Group(); p.add(body); p.userData.body = body;
+  body.scale.setScalar((o.s || 1) * 1.1);
+  add(CYL(.42, .42, .08, 24), M(0x3a3a3a, { roughness: .4 }), 0, .04, 0, body);
+  for (const lx of [-.14, .14]) { add(CYL(.11, .1, .62), SK(o.pants), lx, .4, 0, body); add(RB(.2, .12, .32, .05), SK(o.shoe || 0x333333), lx, .12, .05, body); }
+  add(RB(.56, .62, .36, .14), SK(o.top), 0, 1.0, 0, body);
+  if (o.inner) add(RB(.2, .5, .05, .03), SK(o.inner), 0, 1.02, .17, body);
+  if (o.hood) { const h = add(G('hood', () => new THREE.TorusGeometry(.2, .08, 10, 20)), SK(o.top), 0, 1.3, -.14, body); h.rotation.x = 1.2; }
+  for (const sx of [-1, 1]) { const a = add(RB(.15, .52, .16, .07), SK(o.top), sx * .36, .98, 0, body); a.rotation.z = sx * .08; add(SPH(.08), SK(o.skin), sx * .38, .68, 0, body); }
+  const head = new THREE.Group(); head.position.y = 1.68; body.add(head);
+  add(SPH(.4, 32, 24), SK(o.skin), 0, 0, 0, head);
+  for (const ex of [-.14, .14]) {
+    add(SPH(.055), M(0x1d1a18, { roughness: .2 }), ex, .02, .37, head); add(SPH(.016, 8, 6), M(0xffffff, { emissive: 0xffffff }), ex + .018, .04, .41, head);
+    const br = add(BOX(.11, .025, .02), M(o.brow || 0x2a2018), ex, .13, .38, head); br.rotation.z = ex < 0 ? -(o.browTilt || 0) : (o.browTilt || 0);
+  }
+  add(BOX(.1, .02, .02), M(0xb0504a), 0, -.15, .38, head);
+  const hm = M(o.hair, { roughness: .55 });
+  add(G('cap', () => new THREE.SphereGeometry(.43, 32, 20, 0, Math.PI * 2, 0, Math.PI * .5)), hm, 0, .04, -.02, head);
+  add(G('back', () => new THREE.SphereGeometry(.43, 32, 20, Math.PI * .9, Math.PI * 1.2, Math.PI * .4, Math.PI * .42)), hm, 0, .04, -.02, head);
+  if (o.root) { const rt = add(SPH(.2, 20, 12), SK(o.root), -.02, .33, -.08, head); rt.scale.set(1, .35, 1.1); }
+  if (o.spiky) {
+    for (let k = 0; k < 9; k++) { const a = k / 9 * Math.PI * 2; const c = add(CONE(.13, .24, 10), hm, Math.cos(a) * .3, .26, Math.sin(a) * .3 - .04, head); c.rotation.z = -Math.cos(a) * 1.25; c.rotation.x = Math.sin(a) * 1.25; }
+    for (let k = 0; k < 5; k++) { const c = add(CONE(.08, .28), hm, -.22 + k * .11, .2, .33, head); c.rotation.x = 2.4; c.rotation.z = (k - 2) * .15; }
+  }
+  if (o.fringe) {
+    for (let k = 0; k < 5; k++) { const f = add(SPH(.13), hm, -.24 + k * .12, .2 - Math.abs(k - 2) * .02, .3, head); f.scale.set(.9, 1.5, .55); f.rotation.z = (k - 2) * .25 + .3; }
+    for (const sx of [-1, 1]) { const sd = add(SPH(.14), hm, sx * .36, 0, .05, head); sd.scale.set(.6, 1.5, .9); }
+  }
+  if (o.back) for (let k = 0; k < 5; k++) { const c = add(CONE(.1, .38), hm, -.2 + k * .1, 0, -.38, head); c.rotation.x = -2.1; }
+  if (o.bun) add(SPH(.17), hm, 0, .3, -.32, head);
+  if (o.cap) { add(CYL(.44, .44, .14, 24), M(o.cap), 0, .28, 0, head); add(BOX(.5, .04, .3), M(o.cap), 0, .22, .38, head); }
+  return p;
+}
+const HERO = { top: 0x262f4a, inner: 0xc7c9cc, pants: 0x23252b, skin: 0xf7d4b8, hair: 0x26272d, spiky: true, hood: true, shoe: 0xeeeeee };
+const PRESET = {
+  senpai: { top: 0xa7cbeb, pants: 0x2d3346, skin: 0xc98c5e, hair: 0xd9b768, root: 0x2c2620, fringe: true, brow: 0x3a2c20, browTilt: .25 },
+  minato: { top: 0x2f9a8c, inner: 0xffffff, pants: 0x1f2633, skin: 0xd9a77a, hair: 0x3a2a1e, spiky: true, s: .9 },
+  norio: { top: 0xf08a34, inner: 0xffffff, pants: 0xcdb68e, skin: 0xf3cfa8, hair: 0x7a5134, fringe: true, back: true },
+};
+const HAIRS = [0x222222, 0x5a3a22, 0x333333, 0x6b4a2a, 0x8a8a8a, 0x2a2018];
+function npcModel(n) {
+  if (n.kind === 'board') {
+    const g = new THREE.Group();
+    for (const sx of [-.55, .55]) add(CYL(.06, .06, 1.6, 8), M(0x7a5a3a), sx, .8, 0, g);
+    add(RB(1.5, 1.0, .12, .04), M(0xa8764a), 0, 1.35, 0, g);
+    const t = tex(256, 160, (c, w, h) => { c.fillStyle = '#f4ecd8'; c.fillRect(0, 0, w, h); c.fillStyle = '#c0392b'; c.font = `900 34px ${FONT}`; c.textAlign = 'center'; c.fillText('依頼', w / 2, 44); c.fillStyle = '#e8d9b8'; for (let i = 0; i < 3; i++) c.fillRect(30 + i * 70, 70, 56, 70); });
+    add(BOX(1.3, .82, .02), new THREE.MeshStandardMaterial({ map: t, roughness: .7 }), 0, 1.35, .07, g);
+    return g;
+  }
+  if (n.kind === 'pc') {
+    const g = new THREE.Group();
+    add(RB(1.6, .1, .9, .03), M(0x8a5a3a), 0, .8, 0, g); for (const sx of [-.7, .7]) add(BOX(.08, .8, .8), M(0x6a4a2a), sx, .4, 0, g);
+    add(RB(.9, .6, .06, .03), M(0x222222), 0, 1.25, -.1, g); add(BOX(.8, .5, .02), M(0x6ac0f0, { emissive: 0x2a6a90 }), 0, 1.25, -.06, g);
+    return g;
+  }
+  if (n.id === 'monster') {
+    const g = new THREE.Group(); const b = add(SPH(.75, 24, 16), SK(0x9b6bff), 0, .7, 0, g); b.scale.y = .9;
+    for (const ex of [-.25, .25]) { add(SPH(.16), M(0xffffff), ex, .9, .62, g); add(SPH(.07), M(0x1b1408), ex, .9, .76, g); }
+    for (const ex of [-.45, .45]) { const h = add(CONE(.14, .4), SK(0xffd54a), ex, 1.4, 0, g); h.rotation.z = -ex; }
+    g.userData.blob = b; return g;
+  }
+  const pre = PRESET[n.id];
+  if (pre) return doll(pre);
+  const h = hash(n.x * 3 + (n.name || '').length, n.y * 7 + (n.name || '').charCodeAt(0));
+  const col = new THREE.Color(n.color || '#cccccc').getHex();
+  return doll({ top: col, pants: [0x3b4a6b, 0x444444, 0x5a6a8a, 0x2d3346][Math.floor(h * 4)], skin: h > .7 ? 0xe9c29c : 0xf6d2b4, hair: HAIRS[Math.floor(h * 97) % HAIRS.length],
+    fringe: h < .55, spiky: h >= .55 && h < .8, bun: h >= .8, cap: /漁協|船員|おやじ|管理人/.test(n.name || '') ? 0x2f5d8a : null, s: n.child ? .75 : 1 });
+}
+
+// ---- 色 ----
+const GROUND = { g: 0x86c46a, p: 0x9fd47a, r: 0x9aa0a8, s: 0xead9a6, P: 0xc9c6bd, h: 0x9aa0a8, d: 0x9aa0a8, e: 0xc9a46a, k: 0x86c46a, t: 0x6fae5a, H: 0x9aa0a8, f: 0x86c46a, I: 0x2f6fa8,
+  F: 0xd6b48a, W: 0xa08a70, S: 0xd6b48a, c: 0xd6b48a, x: 0xc0504a, y: 0xd6c08a, X: 0xc9c6bd, A: 0x8faa7a, a: 0x6a6c72, T: 0x86c46a, R: 0x9a8a7a, O: 0x7f8f7a, B: 0x9aa0a8, Q: 0xe8e8ee, b: 0xb08a5a };
+const ROOF = [0xa84a3a, 0x3a5a8a, 0x6a6a6a, 0x8a5a2a];
+
+// ---- 世界を作る ----
+let world = null, worldMap = null, townWorld = null;
+const actors = new Map(); // npc object → model
+let hero = null;
+function inst(geo, mat, list, colors) {
+  if (!list.length) return null;
+  const m = new THREE.InstancedMesh(geo, mat, list.length); m.castShadow = true; m.receiveShadow = true;
+  list.forEach((mx, i) => m.setMatrixAt(i, mx));
+  if (colors) { list.forEach((_, i) => m.setColorAt(i, new THREE.Color(colors[i]))); }
+  m.instanceMatrix.needsUpdate = true; return m;
+}
+const MX = (x, y, z, sx = 1, sy = 1, sz = 1, ry = 0) => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), ry), new THREE.Vector3(sx, sy, sz));
+
+function buildWorld(map) {
+  const W = new THREE.Group(), Gd = map.g, w = map.w, h = map.h, room = map.room;
+  const indoor = room && Gd.some((r) => r.includes('W'));
+  const at = (x, y) => Gd[y]?.[x];
+  // 台（ジオラマの木の台）と海
+  add(RB(w * S + 3, 1.6, h * S + 3, .4), M(0x6b4a33, { roughness: .5 }), w * S / 2, -1.35, h * S / 2, W).castShadow = false;
+  const waterT = tex(256, 256, (c, ww, hh) => { c.fillStyle = '#3f86c4'; c.fillRect(0, 0, ww, hh); for (let i = 0; i < 260; i++) { c.fillStyle = `rgba(255,255,255,${Math.random() * .25})`; c.fillRect(Math.random() * ww, Math.random() * hh, 10 + Math.random() * 22, 2); } });
+  waterT.wrapS = waterT.wrapT = THREE.RepeatWrapping; waterT.repeat.set(w / 3, h / 3);
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(w * S, h * S), new THREE.MeshStandardMaterial({ map: waterT, roughness: .15, metalness: .1, transparent: true, opacity: .92 }));
+  water.rotation.x = -Math.PI / 2; water.position.set(w * S / 2, -.32, h * S / 2); water.receiveShadow = true; W.add(water); W.userData.water = waterT;
+  // 地面のブロック
+  const gm = [], gc = [], trunk = [], crown = [], crownC = [], hw = [], hr = [], hrC = [], posts = [], rails = [], railsZ = [], sgn = [], walls = [], wallsC = [], books = [], booksC = [];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const t = at(x, y); if (t === 'w' || t == null) continue;
+    const X = wx(x), Z = wz(y), r = hash(x, y);
+    let top = 0, col = GROUND[t] ?? 0x86c46a;
+    if (t === 's') top = -.12; if (t === 'I') { top = -.22; col = 0x8a6a43; }
+    if (t === 'Q') continue; // 橋は別に作る
+    const c = new THREE.Color(col); if ('gpkt'.includes(t)) c.offsetHSL(0, 0, (r - .5) * .05);
+    const th = t === 'I' ? .12 : 1.0;
+    gm.push(MX(X, top - th / 2, Z, S, th, S)); gc.push(c);
+    if (t === 't') { const s = .8 + r * .5; trunk.push(MX(X, .55 * s, Z, s, s, s)); crown.push(MX(X + (r - .5) * .3, 1.55 * s, Z, s * (1 + r * .2), s, s)); crownC.push(new THREE.Color(0x4f9e49).offsetHSL((r - .5) * .04, 0, (r - .5) * .12)); }
+    if (t === 'H') { hw.push(MX(X, .75, Z, 1, 1, 1)); hr.push(MX(X, 1.9, Z, 1, 1, 1, Math.PI / 4)); hrC.push(new THREE.Color(ROOF[(x * 3 + y * 5) % 4])); }
+    if (t === 'f') {
+      posts.push(MX(X, .45, Z));
+      if ('fe'.includes(at(x + 1, y))) rails.push(MX(X + S / 2, .55, Z));
+      if ('fe'.includes(at(x, y + 1))) railsZ.push(MX(X, .55, Z + S / 2, 1, 1, 1, Math.PI / 2));
+    }
+    if (t === 'W') { const north = y === 0; walls.push(MX(X, north ? 1.3 : (y === h - 1 ? .25 : .7), Z, 1, north ? 2.6 : (y === h - 1 ? .5 : 1.4), 1)); wallsC.push(new THREE.Color(north ? 0xf1e7d6 : 0xe6d8c0)); }
+    if (t === 'S') { walls.push(MX(X, .95, Z, 1, 1.9, .9)); wallsC.push(new THREE.Color(0x8a6040)); for (let k = 0; k < 3; k++) for (let j = 0; j < 4; j++) { books.push(MX(X - .6 + j * .4, .45 + k * .55, Z + .5, 1, 1, 1)); booksC.push(new THREE.Color([0xe06a5a, 0x7fb0ff, 0xf2e27a, 0x7fd0a0][(j + k + x) % 4])); } }
+    if (t === 'c') { walls.push(MX(X, .5, Z, 1, 1, .9)); wallsC.push(new THREE.Color(0xa8764a)); }
+    if (t === 'x') { /* 出口のマット */ }
+    if (t === 'k') sgn.push([x, y]);
+  }
+  const add2 = (m) => m && W.add(m);
+  add2(inst(BOX(1, 1, 1), new THREE.MeshStandardMaterial({ roughness: .9 }), gm, gc));
+  add2(inst(CYL(.16, .24, 1.1, 8), M(0x8b5e34), trunk));
+  add2(inst(G('crown', () => new THREE.IcosahedronGeometry(.85, 1)), new THREE.MeshStandardMaterial({ roughness: .9 }), crown, crownC));
+  add2(inst(RB(1.7, 1.5, 1.7, .08), M(0xf2ece0), hw));
+  add2(inst(CONE(1.45, .9, 4), new THREE.MeshStandardMaterial({ roughness: .6 }), hr, hrC));
+  add2(inst(BOX(.16, .9, .16), M(0xc9a46a), posts));
+  add2(inst(BOX(S, .1, .08), M(0xe8d4a8), rails)); add2(inst(BOX(S, .1, .08), M(0xe8d4a8), railsZ));
+  add2(inst(BOX(S, 1, S), new THREE.MeshStandardMaterial({ roughness: .8 }), walls, wallsC));
+  add2(inst(BOX(.3, .45, .18), new THREE.MeshStandardMaterial({ roughness: .6 }), books, booksC));
+  // 看板
+  for (const [x, y] of sgn) {
+    const g = new THREE.Group(); g.position.set(wx(x), 0, wz(y)); W.add(g);
+    add(CYL(.07, .07, 1.3, 8), M(0x6a4a2a), 0, .65, -.1, g);
+    add(RB(1.4, .85, .1, .04), M(0x8a6a43), 0, 1.25, 0, g);
+    const t = tex(192, 112, (c, ww, hh) => { c.fillStyle = '#f6eedb'; c.fillRect(0, 0, ww, hh); c.fillStyle = '#2f5d36'; c.fillRect(0, 0, ww, 26); c.fillStyle = '#fff'; c.font = `900 20px ${FONT}`; c.textAlign = 'center'; c.fillText('看板', ww / 2, 20); c.fillStyle = '#9a8a70'; for (let i = 0; i < 3; i++) c.fillRect(24, 44 + i * 20, ww - 48 - i * 24, 6); });
+    add(BOX(1.26, .72, .02), new THREE.MeshStandardMaterial({ map: t, roughness: .7 }), 0, 1.25, .06, g);
+  }
+  // 出口
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (at(x, y) === 'x') {
+    add(BOX(S * .8, .06, S * .7), M(0xd06a5a), wx(x), .03, wz(y), W);
+    const t = tex(128, 48, (c, ww, hh) => { c.fillStyle = '#d06a5a'; c.fillRect(0, 0, ww, hh); c.fillStyle = '#fff'; c.font = `900 30px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('出口', ww / 2, hh / 2 + 2); });
+    const p = add(new THREE.PlaneGeometry(1.3, .5), new THREE.MeshStandardMaterial({ map: t }), wx(x), .07, wz(y), W); p.rotation.x = -Math.PI / 2;
+  }
+  if (!room) {
+    // 橋
+    for (const b of (typeof BRIDGES !== 'undefined' ? BRIDGES : [])) buildBridge(W, b, at);
+    // 建物
+    for (const b of map.buildings) buildBuilding(W, b);
+  }
+  // 屋内のカウンターの係の札
+  return W;
+}
+
+function buildBridge(W, b, at) {
+  const vert = b.y1 - b.y0 > b.x1 - b.x0;
+  for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) {
+    const X = wx(x), Z = wz(y);
+    add(BOX(S, .3, S), M(0xe8e8ee), X, -.15, Z, W);
+    const rail = (dx, dz) => add(BOX(dz ? S : .1, .5, dz ? .1 : S), M(0xc84a3a), X + dx * (S / 2 - .05), .25, Z + dz * (S / 2 - .05), W);
+    if (at(x - 1, y) === 'w') rail(-1, 0); if (at(x + 1, y) === 'w') rail(1, 0); if (at(x, y - 1) === 'w') rail(0, -1); if (at(x, y + 1) === 'w') rail(0, 1);
+  }
+  // 橋脚
+  const cx = (b.x0 + b.x1 + 1) / 2 * S, cz = (b.y0 + b.y1 + 1) / 2 * S;
+  const ends = vert ? [[cx, b.y0 * S + 1.6], [cx, (b.y1 + 1) * S - 1.6]] : [[b.x0 * S + 1.6, cz], [(b.x1 + 1) * S - 1.6, cz]];
+  const H = 7;
+  if (b.type === 'arch') {
+    const [a, c] = ends, mid = new THREE.Vector3((a[0] + c[0]) / 2, H * 1.1, (a[1] + c[1]) / 2);
+    for (const o of [-1, 1]) {
+      const off = vert ? new THREE.Vector3(o * (S * .9), 0, 0) : new THREE.Vector3(0, 0, o * (S * .9));
+      const cv = new THREE.QuadraticBezierCurve3(new THREE.Vector3(a[0], 0, a[1]).add(off), mid.clone().add(off), new THREE.Vector3(c[0], 0, c[1]).add(off));
+      add(new THREE.TubeGeometry(cv, 24, .18, 8), M(0x3a8a6a), 0, 0, 0, W);
+    }
+    return;
+  }
+  const col = b.type === 'susp' ? 0xc84a3a : 0xf4f4f8;
+  const tops = [];
+  for (const [x, z] of ends) for (const o of [-1, 1]) {
+    const px = vert ? x + o * S * .95 : x, pz = vert ? z : z + o * S * .95;
+    add(BOX(.35, H, .35), M(col), px, H / 2 - .3, pz, W); tops.push(new THREE.Vector3(px, H - .3, pz));
+  }
+  for (const [x, z] of ends) add(BOX(vert ? S * 2.2 : .3, .3, vert ? .3 : S * 2.2), M(col), x, H - .6, z, W);
+  const cableM = M(b.type === 'susp' ? 0x7a2a20 : 0xc8c8d4);
+  const seg = (p, q, r = .04) => { const d = q.clone().sub(p), L = d.length(); const m = add(CYL(r, r, 1, 6), cableM, 0, 0, 0, W); m.scale.y = L; m.position.copy(p).add(q).multiplyScalar(.5); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); m.castShadow = false; };
+  if (b.type === 'susp') {
+    for (const o of [0, 1]) { const p = tops[o], q = tops[2 + o]; const mid = p.clone().add(q).multiplyScalar(.5).setY(1.2); const cv = new THREE.QuadraticBezierCurve3(p, mid, q); const pts = cv.getPoints(14); for (let i = 0; i < pts.length - 1; i++) seg(pts[i], pts[i + 1], .07); }
+  } else {
+    for (let k = 0; k < 4; k++) for (const ti of [0, 1, 2, 3]) {
+      const p = tops[ti]; const dir = ti < 2 ? 1 : -1; const off = (k + 1) * 1.1 * dir;
+      for (const s of [1, -1]) { const q = p.clone().setY(.3); if (vert) q.z += off * s; else q.x += off * s; seg(p.clone().setY(H - .8 - k * .4), q); }
+    }
+  }
+}
+
+function nameTex(text, bg, fg = '#fff') {
+  return tex(512, 128, (c, w, h) => {
+    c.fillStyle = bg; c.fillRect(0, 0, w, h); c.fillStyle = fg; let f = 76; c.font = `900 ${f}px ${FONT}`;
+    const m = c.measureText(text).width; if (m > w * .9) { f = Math.floor(f * w * .9 / m); c.font = `900 ${f}px ${FONT}`; }
+    c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, w / 2, h / 2 + 4);
+  });
+}
+function buildBuilding(W, b) {
+  const g = new THREE.Group(); W.add(g);
+  const x0 = b.x * S, z0 = b.y * S, bw = b.w * S, bd = b.h * S, cx = x0 + bw / 2, front = z0 + bd - .15;
+  if (b.key === 'lighthouse') {
+    const lx = cx, lz = z0 + bd / 2;
+    add(CYL(1.3, 1.5, .4, 20), M(0x8a8070), lx, .2, lz, g);
+    for (let i = 0; i < 5; i++) add(CYL(.95 - i * .08, 1.03 - i * .08, 1.2, 20), M(i % 2 ? 0xd84040 : 0xf4f4f0), lx, .4 + .6 + i * 1.2, lz, g);
+    add(CYL(.75, .75, .12, 20), M(0x2a2a33), lx, 6.5, lz, g);
+    add(CYL(.45, .45, .7, 16), M(0xffe27a, { emissive: 0xffc840, emissiveIntensity: .8 }), lx, 6.95, lz, g);
+    add(CONE(.6, .6, 16), M(0xb02a2a), lx, 7.6, lz, g);
+    add(BOX(.7, 1.0, .1), M(0x3a2a1c), lx, .9, lz + 1.0, g);
+    return;
+  }
+  const H = b.h >= 3 ? 4.6 : 3.4, col = new THREE.Color(b.color).getHex();
+  const shrine = /神社/.test(b.name);
+  add(RB(bw - .3, H, bd - .3, .12), M(shrine ? 0xf4efe4 : 0xf2ece0), cx, H / 2, z0 + bd / 2, g);
+  if (shrine) { const roof = add(CONE(Math.max(bw, bd) * .62, 1.6, 4), M(0x5a4a3a), cx, H + .8, z0 + bd / 2, g); roof.rotation.y = Math.PI / 4; roof.scale.set(bw / Math.max(bw, bd), 1, bd / Math.max(bw, bd)); }
+  else add(RB(bw + .2, .45, bd + .2, .1), M(col), cx, H + .2, z0 + bd / 2, g);
+  // 窓
+  for (let i = 0; i < b.w; i++) {
+    const X = x0 + i * S + S / 2;
+    if (b.door && b.door[0] === b.x + i) continue;
+    add(BOX(.9, .8, .08), M(0xffffff), X, 1.3, front, g); add(BOX(.75, .65, .1), M(0x9fcfee, { roughness: .1 }), X, 1.3, front + .01, g);
+    if (H > 4) { add(BOX(.9, .8, .08), M(0xffffff), X, 3.0, front, g); add(BOX(.75, .65, .1), M(0x9fcfee, { roughness: .1 }), X, 3.0, front + .01, g); }
+  }
+  // 入口
+  if (b.door) { const X = wx(b.door[0]); add(BOX(1.1, 1.7, .1), M(0x5a3a22), X, .85, front + .02, g); add(BOX(1.4, .12, .6), M(col), X, 1.85, front + .3, g); add(SPH(.06), M(0xffd54a), X + .35, .85, front + .09, g); }
+  // 看板（建物の名前）
+  const sw = Math.min(bw - .6, 1.2 + b.name.length * .55);
+  const st = nameTex(b.name, b.color);
+  add(RB(sw, .9, .16, .05), [M(col), M(col), M(col), M(col), new THREE.MeshStandardMaterial({ map: st, roughness: .5 }), M(col)], cx, H - .55, front + .12, g);
+}
+
+function makeExcl() {
+  const t = tex(64, 64, (c) => { c.fillStyle = '#ffd54a'; c.strokeStyle = '#1b1408'; c.lineWidth = 6; c.font = `900 56px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.strokeText('！', 32, 34); c.fillText('！', 32, 34); });
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: false })); s.scale.set(.9, .9, 1); s.renderOrder = 10; return s;
+}
+const sparkT = tex(64, 64, (c) => { const g = c.createRadialGradient(32, 32, 0, 32, 32, 30); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.25, 'rgba(255,240,160,.9)'); g.addColorStop(1, 'rgba(255,220,80,0)'); c.fillStyle = g; c.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rr = i % 2 ? 9 : 30; c.lineTo(32 + Math.cos(a) * rr, 32 + Math.sin(a) * rr); } c.fill(); });
+
+// ---- 画面に置く ----
+let box = null, labelsEl = null;
+let q = 0, yaw = 0; // カメラの向き（90度ずつ）
+const ORDER = ['up', 'right', 'down', 'left'];
+const DIRY = { up: Math.PI, down: 0, left: -Math.PI / 2, right: Math.PI / 2 };
+const OFF = new THREE.Vector3(3.2, 15.5, 17.5), LOOK = new THREE.Vector3(0, 1.2, 0), UP = new THREE.Vector3(0, 1, 0);
+function rotDir(d) { const i = ORDER.indexOf(d); return i < 0 ? d : ORDER[((i - q) % 4 + 4) % 4]; }
+function camBack(dir) { const w = ORDER.indexOf(dir); if (w >= 0) { q = ((-w) % 4 + 4) % 4; const d = Math.atan2(Math.sin(q * Math.PI / 2 - yaw), Math.cos(q * Math.PI / 2 - yaw)); yawT = yaw + d; } }
+let yawT = 0;
+function turn(s) { q = (q + s + 4) % 4; yawT += s * Math.PI / 2; }
+function attach(cv2d, onBack) {
+  box = document.createElement('div'); box.className = 'mini3d';
+  labelsEl = document.createElement('div'); labelsEl.className = 'mini3d-labels';
+  const camb = document.createElement('div'); camb.className = 'mini3d-cam';
+  const mk = (t, al, f) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.setAttribute('aria-label', al); b.addEventListener('click', (e) => { e.stopPropagation(); f(); }); camb.append(b); };
+  mk('↺', 'カメラを左に回す（Qキー）', () => turn(1)); mk('うしろ', 'カメラを主人公のうしろへ（Rキー）', onBack); mk('↻', 'カメラを右に回す（Eキー）', () => turn(-1));
+  box.append(R.domElement, labelsEl, camb);
+  cv2d.before(box); cv2d.style.display = 'none';
+  resize();
+}
+function resize() {
+  if (!box?.isConnected) return;
+  const W = Math.min(box.parentElement.clientWidth || 360, 560);
+  const H = Math.round(Math.min(W * 1.08, Math.max(260, window.innerHeight * .56)));
+  box.style.width = W + 'px'; box.style.height = H + 'px';
+  R.setSize(W, H, false); R.domElement.style.width = W + 'px'; R.domElement.style.height = H + 'px';
+  cam.aspect = W / H; cam.fov = W / H > 1.2 ? 36 : 42; cam.updateProjectionMatrix();
+}
+window.addEventListener('resize', resize);
+
+function setMap(map) {
+  if (worldMap === map) return;
+  if (world && world !== townWorld) { sc.remove(world); world.traverse((o) => { if (o.isInstancedMesh) o.dispose(); }); }
+  else if (world) sc.remove(world);
+  for (const [, a] of actors) a.parent?.remove(a);
+  actors.clear();
+  if (!map.room) { if (!townWorld) townWorld = buildWorld(map); world = townWorld; } else world = buildWorld(map);
+  sc.add(world); worldMap = map;
+  if (!hero) { hero = doll(HERO); }
+  sc.add(hero);
+}
+const v3 = new THREE.Vector3(), base = new THREE.Vector3(), offR = new THREE.Vector3(), lookR = new THREE.Vector3();
+function frame(o) {
+  if (!box?.isConnected) return false;
+  if (box.clientWidth === 0) resize();
+  setMap(o.map);
+  const t = o.t || 0;
+  // 主人公
+  hero.position.set(o.px * S + S / 2, 0, o.py * S + S / 2);
+  const want = DIRY[o.dir] ?? 0; let d = want - hero.rotation.y; d = Math.atan2(Math.sin(d), Math.cos(d)); hero.rotation.y += d * .35;
+  hero.userData.body.position.y = o.moving ? Math.abs(Math.sin(t / 70)) * .14 : 0;
+  hero.userData.body.rotation.z = o.moving ? Math.sin(t / 70) * .06 : 0;
+  // 人
+  const seen = new Set();
+  for (const n of o.npcs) {
+    let a = actors.get(n); if (!a) { a = npcModel(n); actors.set(n, a); world.add(a); a.position.set(wx(n.x), 0, wz(n.y)); if (n.kind === 'board' || n.kind === 'pc') a.rotation.y = 0; }
+    seen.add(n);
+    a.position.x += (wx(n.x) - a.position.x) * .25; a.position.z += (wz(n.y) - a.position.z) * .25;
+    a.visible = true;
+    if (a.userData.blob) a.userData.blob.position.y = .7 + Math.sin(t / 200) * .06;
+    const ex = o.marks.includes(n);
+    if (ex && !a.userData.ex) { a.userData.ex = makeExcl(); a.add(a.userData.ex); }
+    if (a.userData.ex) { a.userData.ex.visible = ex; a.userData.ex.position.set(0, 3.1 + Math.sin(t / 200) * .12, 0); }
+    // 近くの人の向き：主人公のほうを向く
+    if (!n.kind && n.id !== 'monster') { const dd = Math.hypot(a.position.x - hero.position.x, a.position.z - hero.position.z); const tgt = dd < S * 1.6 ? Math.atan2(hero.position.x - a.position.x, hero.position.z - a.position.z) : 0; let e = tgt - a.rotation.y; e = Math.atan2(Math.sin(e), Math.cos(e)); a.rotation.y += e * .15; }
+    if (n.sign && !a.userData.sign) { const st = nameTex(n.sign, '#efe6d2', '#1b2440'); const sg = add(RB(1.4, .45, .08, .04), [M(0xefe6d2), M(0xefe6d2), M(0xefe6d2), M(0xefe6d2), new THREE.MeshStandardMaterial({ map: st }), M(0xefe6d2)], 0, 2.9, -.6, a); a.userData.sign = sg; }
+  }
+  for (const [n, a] of actors) if (!seen.has(n)) a.visible = false;
+  // かくしアイテムのきらめき
+  world.userData.sparks = world.userData.sparks || [];
+  const sp = world.userData.sparks; while (sp.length < o.sparks.length) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: sparkT, depthWrite: false, transparent: true })); s.scale.set(.9, .9, 1); world.add(s); sp.push(s); }
+  sp.forEach((s, i) => { const k = o.sparks[i]; s.visible = !!k; if (k) { s.position.set(wx(k[0]), .5 + Math.sin(t / 300 + i) * .1, wz(k[1])); s.material.rotation = t / 600; s.scale.setScalar(k[2] ? 1.1 : .8); } });
+  if (world.userData.water) world.userData.water.offset.set((t / 40000) % 1, (t / 60000) % 1);
+  // カメラ（主人公をいつも画面のまん中に）
+  yaw += (yawT - yaw) * .08;
+  base.copy(hero.position).setY(0);
+  offR.copy(OFF).applyAxisAngle(UP, yaw); lookR.copy(LOOK).applyAxisAngle(UP, yaw);
+  if (o.map.room) { offR.multiplyScalar(.82); }
+  cam.position.copy(base).add(offR); cam.lookAt(v3.copy(base).add(lookR));
+  sun.position.set(base.x - 18, 34, base.z + 14); sun.target.position.set(base.x, 0, base.z - 4);
+  R.render(sc, cam);
+  // 名前の札
+  labelsEl.textContent = '';
+  const W = box.clientWidth, H = box.clientHeight;
+  for (const n of o.npcs) {
+    if (n.kind === 'board' || n.kind === 'pc' || !n.name) continue;
+    const a = actors.get(n); if (!a || Math.hypot(a.position.x - hero.position.x, a.position.z - hero.position.z) > S * 6) continue;
+    v3.copy(a.position).setY(n.id === 'monster' ? 2.1 : 3.3).project(cam);
+    if (v3.z > 1) continue;
+    const x = (v3.x + 1) / 2 * W, y = (1 - v3.y) / 2 * H; if (x < 0 || x > W || y < 0 || y > H) continue;
+    const l = document.createElement('span'); l.textContent = n.name; if (n.id === 'senpai') l.className = 'sen'; if (n.id === 'norio') l.className = 'nor';
+    l.style.left = x + 'px'; l.style.top = y + 'px'; labelsEl.append(l);
+  }
+  return true;
+}
+window.MINI3D = { attach, frame, rotDir, turn, camBack, resize, ok: true };
+window.onMini3DReady?.();
+
 </script>
 <nav class="play-foot" aria-label="サイト内リンク">
   <a href="index.html">トップ</a>

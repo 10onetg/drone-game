@@ -14,6 +14,9 @@ JTAGの営業用サイト（10onetg/jtag-website、Netlify）とは別のリポ�
 - `docs/publish-steps.md` … 公開の手順（Cloudflare・DNS・AdSense）。
 
 ## ゲームを更新するとき
+- v1.11.0（2026-12-29）から、元のファイルはミニチュア版の game-prototype/drone-rpg-3d.html（mini3d-src/beginner/build-beginner.py で drone-rpg.html から作る）。`python3 tools/build.py /mnt/project-files/game-prototype/drone-rpg-3d.html` で作り、VERSION の「（ミニチュア試作）」を外して公開の番号にする。
+- 会話の絵は public/talk/、やわらかいBGMは public/bgm/*-soft.mp3。3D部品 three.js は jsDelivr から読み込み、読めないときはドット絵で動く。
+
 1. 試作ファイル（プロジェクトの game-prototype/drone-rpg.html）を直す。
 2. `python3 tools/build.py` で `public/play.html` を作り直す。
    - 公開ページ用の head（文字コード・説明文など）と、下のリンク行が付く。
